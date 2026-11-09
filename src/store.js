@@ -102,6 +102,12 @@ export default createStore({
     isAuthenticated(state) {
       return state.token !== null;
     },
+    profile(state) {
+      return state.profile;
+    },
+    isAdmin(state) {
+      return state.profile === 'admin';
+    },
     totalItemsInCart: (state) => {
       return state.cart.reduce((total, item) => total + item.quantity, 0);
     },

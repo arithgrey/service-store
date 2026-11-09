@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import store from '@/store';
 import MainLayout from '@/layouts/MainLayout.vue'; 
 import FaqList from '@/views/Faq/FaqList.vue';
 import ReturnsList from '@/views/Faq/Returns/ReturnsList.vue';
@@ -93,7 +94,8 @@ const routes = [
       {
         path: '/user-area/',
         name: 'user-area',
-        component: UserArea,        
+        component: UserArea,
+        meta: { requiresRole: 'admin' },
       },
       {
         path: '/search/products/:q',
@@ -111,55 +113,55 @@ const routes = [
         path: '/search-leads/',
         name: 'search-lead',
         component: SearchLead,
-        meta:{requiresAuth: true}
-        
+        meta: { requiresAuth: true, requiresRole: 'admin' },
       },
       {
         path: '/search-users/',
         name: 'search-users',
         component: SearchUsers,
-        meta:{requiresAuth: true}
-        
+        meta: { requiresAuth: true, requiresRole: 'admin' },
       },
       {
         path: '/search-orders/',
         name: 'search-orders',
         component: Searchorders,
-        meta:{requiresAuth: true}
-        
+        meta: { requiresAuth: true, requiresRole: 'admin' },
       },
       {
         path: '/search-orders/:id',
         name: 'search-orders-with-id',
         component: Searchorders,
-        meta:{requiresAuth: true}
-        
+        meta: { requiresAuth: true, requiresRole: 'admin' },
       },
       {
         path: 'impact',
         name: 'impact',
-        component: Impact,        
+        component: Impact,
+        meta: { requiresRole: 'admin' },
       },
       {
         path: 'experiencia',
         name: 'experiencia',
-        component: Advanced,        
+        component: Advanced,
+        meta: { requiresRole: 'admin' },
       },
       {
         path: 'stock',
         name: 'stock',
-        component: StockView,        
+        component: StockView,
+        meta: { requiresRole: 'admin' },
       },
       {
         path: 'agregar-producto',
         name: 'add-product',
         component: AddProduct,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, requiresRole: 'admin' },
       },
       {
         path: 'multicalendar',
         name: 'multicalendar',
         component: MultiCalendar,
+        meta: { requiresRole: 'admin' },
       },
     ],
    
@@ -176,6 +178,21 @@ const router = createRouter({
       return { top: 0 };
     }
   }
+});
+
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = store.getters.isAuthenticated;
+  const profile = store.getters.profile;
+
+  if (to.meta.requiresAuth && !isAuthenticated) {
+    return next('/');
+  }
+
+  if (to.meta.requiresRole && profile !== to.meta.requiresRole) {
+    return next('/');
+  }
+
+  next();
 });
 
 export default router;

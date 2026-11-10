@@ -16,7 +16,7 @@
               Orden #{{ order.id }}
             </h1>
             <p class="font-bold">Status: {{ order.status }} </p>
-            <TypeOfPayment :paymentOnDelivery="order.payment_on_delivery"/>
+            <TypeOfPayment v-if="order.id !== undefined" :paymentOnDelivery="!!order.payment_on_delivery"/>
             <p class="text-sm">Pedido realizado el {{ formattedCreatedAt }}</p>
           </div>
           
@@ -71,7 +71,7 @@ export default {
   props: {},
   data() {
     return {
-      order: [],
+      order: {},
       items_order: [],
       order_id: null,
       currentOrderStage: 0,
@@ -85,7 +85,7 @@ export default {
     async fetchOrder() {
       try {
         const response = await this.$axios.get(
-          `enid/compra/${this.$route.params.id}`
+          `enid/compra/${this.$route.params.id}/`
         );
         this.order = response.data;
         this.items_order = response.data.items;

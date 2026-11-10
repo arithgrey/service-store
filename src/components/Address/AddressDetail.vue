@@ -27,7 +27,7 @@ export default {
   },
   data() {
     return {
-      address: [],
+      address: null,
     };
   },
   watch: {
@@ -46,7 +46,7 @@ export default {
     async fetchAddress() {
       try {
         const response = await this.$axios.get(
-          `enid/direccion/${this.order.shipping_address}`
+          `enid/direccion/${this.order.shipping_address}/`
         );
         this.address = response.data;
       } catch (error) {

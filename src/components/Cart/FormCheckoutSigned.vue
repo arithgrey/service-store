@@ -11,126 +11,77 @@
        
       </div>
 
-      <div ref="shippingAddressSection">        
-        <div>        
-          <div class="relative z-0 w-full mb-5 mt-5 group">
-            <input
-              v-model="form.phone_number"
-              @input="formatPhoneNumber"
-              type="tel"
-              id="floating_name_phone_number"
-              class="peer input-cart"
-              placeholder="Teléfono*"
-              required
-            />
-
-            <span
-              class="text-red-500 text-sm"
-              v-if="this.errors && this.errors.phone_number"
-              >{{ formatError(this.errors.phone_number) }}</span
-            >
-            <span
-              class="text-red-500 text-sm"
-              v-if="v$?.form.phone_number.$error"
-            >
-              {{ v$?.form.phone_number.$errors[0].$message }}
-            </span>
-          </div>
-        </div>
-        <div class="relative z-0 w-full mb-5 mt-5 group">
-          <input
-            v-model="form.postal_code"
-            type="text"
-            name="name"
-            id="floating_postal_code"
-            class="peer input-cart"
-            @input="formatPostalCode"
+      <div ref="shippingAddressSection">
+        <div>
+          <AppInput
+            v-model="form.phone_number"
+            label="Teléfono*"
+            type="tel"
+            @input="formatPhoneNumber"
             required
-            placeholder="Código postal*"
-          />
-          <span
-            class="text-red-500 text-sm"
-            v-if="this.errors && this.errors.postal_code"
-            >{{ formatError(this.errors.postal_code) }}</span
           >
-          <span class="text-red-500 text-sm" v-if="v$?.form.postal_code.$error">
-            {{ v$?.form.postal_code.$errors[0].$message }}
-          </span>
+            <template #error>
+              <span class="text-red-500 text-sm" v-if="errors && errors.phone_number">{{ formatError(errors.phone_number) }}</span>
+              <span class="text-red-500 text-sm" v-if="v$?.form.phone_number.$error">{{ v$?.form.phone_number.$errors[0].$message }}</span>
+            </template>
+          </AppInput>
         </div>
 
-        <div class="relative z-0 w-full mb-5 mt-5 group">
-          <input
-            v-model="form.street"
-            type="text"
-            name="street"
-            id="floating_street"
-            class="peer input-cart"
-            placeholder="Calle*"
-            required
-            @input="v$?.form.street.$touch()"
-          />
-          <span
-            class="text-red-500 text-sm"
-            v-if="this.errors && this.errors.street"
-            >{{ formatError(this.errors.street) }}</span
-          >
-          <span class="text-red-500 text-sm" v-if="v$?.form.street.$error">
-            {{ v$?.form.street.$errors[0].$message }}
-          </span>
-        </div>
+        <AppInput
+          v-model="form.postal_code"
+          label="Código postal*"
+          type="text"
+          @input="formatPostalCode"
+          required
+        >
+          <template #error>
+            <span class="text-red-500 text-sm" v-if="errors && errors.postal_code">{{ formatError(errors.postal_code) }}</span>
+            <span class="text-red-500 text-sm" v-if="v$?.form.postal_code.$error">{{ v$?.form.postal_code.$errors[0].$message }}</span>
+          </template>
+        </AppInput>
+
+        <AppInput
+          v-model="form.street"
+          label="Calle*"
+          type="text"
+          @input="v$?.form.street.$touch()"
+          required
+        >
+          <template #error>
+            <span class="text-red-500 text-sm" v-if="errors && errors.street">{{ formatError(errors.street) }}</span>
+            <span class="text-red-500 text-sm" v-if="v$?.form.street.$error">{{ v$?.form.street.$errors[0].$message }}</span>
+          </template>
+        </AppInput>
 
         <div class="grid grid-cols-2 gap-4">
           <div class="">
-            <div class="relative z-0 w-full mb-5 mt-5 group">
-              <input
-                v-model="form.number"
-                type="text"
-                name="number"
-                id="floating_number"
-                class="peer input-cart"
-                placeholder="Número exterior*"
-                @input="formatNumber"
-                required
-                inputmode="numeric"
-              />
-
-              <span
-                class="text-red-500 text-sm"
-                v-if="this.errors && this.errors.number"
-                >{{ formatError(this.errors.number) }}</span
-              >
-              <span class="text-red-500 text-sm" v-if="v$?.form.number.$error">
-                {{ v$?.form.number.$errors[0].$message }}
-              </span>
-            </div>
+            <AppInput
+              v-model="form.number"
+              label="Número exterior*"
+              type="text"
+              @input="formatNumber"
+              required
+              inputmode="numeric"
+            >
+              <template #error>
+                <span class="text-red-500 text-sm" v-if="errors && errors.number">{{ formatError(errors.number) }}</span>
+                <span class="text-red-500 text-sm" v-if="v$?.form.number.$error">{{ v$?.form.number.$errors[0].$message }}</span>
+              </template>
+            </AppInput>
           </div>
           <div>
-            <div class="relative z-0 w-full mb-5 mt-5 group">
-              <input
-                v-model="form.interior_number"
-                type="text"
-                name="interior_number"
-                id="floating_interior_number"
-                class="peer input-cart"
-                placeholder="Número interior*"
-                @input="formatInteriorNumber"
-                required
-                inputmode="numeric"
-              />
-
-              <span
-                class="text-red-500 text-sm"
-                v-if="this.errors.interior_number"
-                >{{ formatError(this.errors.interior_number) }}</span
-              >
-
-              <span
-                class="text-red-500 text-sm"
-                v-if="v$?.form.interior_number.$error"
-              >
-                {{ v$?.form.interior_number.$errors[0].$message }}
-              </span>
-            </div>
+            <AppInput
+              v-model="form.interior_number"
+              label="Número interior"
+              type="text"
+              @input="formatInteriorNumber"
+              inputmode="numeric"
+            >
+              <template #error>
+                <span class="text-red-500 text-sm" v-if="errors.interior_number">{{ formatError(errors.interior_number) }}</span>
+                <span class="text-red-500 text-sm" v-if="v$?.form.interior_number.$error">{{ v$?.form.interior_number.$errors[0].$message }}</span>
+              </template>
+            </AppInput>
           </div>
         </div>
 
@@ -257,11 +208,12 @@ import PaymentHelper from "@/helpers/PaymentHelper.js";
 import { fields } from "@/components/Cart/js/checkoutFields.js";
 import { rulesSigned } from "@/rules/checkout/checkoutValidator.js";
 import selectState from "@/components/States/selectState.vue";
+import AppInput from "@/components/Common/AppInput.vue";
 import * as utilities from "@/rules/utilities.js";
 import * as utilitiesLeads from "@/components/Cart/js/leads.js";
 
 export default {
-  components: { selectState },
+  components: { selectState, AppInput },
   data() {
     return {
       ...fields,

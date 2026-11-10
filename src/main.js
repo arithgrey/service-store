@@ -1,5 +1,6 @@
 import { createApp } from 'vue';
 import './style.css';
+import '@/composables/useTheme' // aplica tema guardado antes del primer render
 import App from './App.vue';
 import router from '@/router'; 
 import axiosInstance from "@/axiosInstance";

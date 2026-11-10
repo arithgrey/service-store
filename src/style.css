@@ -1,10 +1,56 @@
 @import '@fortawesome/fontawesome-free/css/all.css';
-@import url('https://fonts.googleapis.com/css2?family=Smooch+Sans:wght@100;200;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-bg-base: #FFFFFF;
+  --color-bg-surface: #F8F8F6;
+  --color-bg-elevated: #EFEFED;
+  --color-text-primary: #0C0C0C;
+  --color-text-muted: #737373;
+  --color-accent: #A6823D;
+  --color-accent-hover: #C9A96E;
+  --color-accent-muted: rgba(166, 130, 61, 0.15);
+  --color-border: #E0DDD7;
+}
 
-.input-cart{
-    @apply text-black placeholder-gray-600 w-full px-4 py-2.5 mt-2 text-base transition duration-500 ease-in-out transform  bg-gray-50 focus:bg-white  focus:outline-none ring ring-offset-current ring-offset-2 ring-gray-300;
+.dark {
+  --color-bg-base: #0C0C0C;
+  --color-bg-surface: #161616;
+  --color-bg-elevated: #1F1F1F;
+  --color-text-primary: #F5F5F5;
+  --color-text-muted: #737373;
+  --color-accent: #C9A96E;
+  --color-accent-hover: #E8C98A;
+  --color-accent-muted: rgba(201, 169, 110, 0.15);
+  --color-border: #2A2A2A;
+}
+
+@layer base {
+  body {
+    @apply transition-colors duration-300;
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
+    font-family: 'Nunito', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+.input-cart {
+  @apply w-full px-0 py-3 bg-transparent border-0 border-b-2
+         placeholder-[var(--color-text-muted)]
+         focus:outline-none
+         transition-colors duration-300;
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.input-cart:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 2px 0 0 var(--color-accent-muted);
 }

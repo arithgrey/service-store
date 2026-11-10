@@ -58,6 +58,7 @@
 
            
               <MenuImageuser/>
+              <ThemeToggle />
 
             </div>
           </div>
@@ -82,12 +83,14 @@ const open = ref(false);
 import CategoryList from "@/components/Category/CategoryList.vue";
 import BannerAcion from "@/components/Banner/BannerAction.vue";
 import MenuImageuser from "@/components/Banner/MenuImageUser.vue";
+import ThemeToggle from "@/components/Common/ThemeToggle.vue";
 
 export default {
   components: {
     CategoryList,
     BannerAcion,
-    MenuImageuser
+    MenuImageuser,
+    ThemeToggle,
   },
   data() {
     return {

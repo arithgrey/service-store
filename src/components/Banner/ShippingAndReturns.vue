@@ -331,6 +331,9 @@
                   </svg>
                 </a>
               </div>
+              <div class="ml-2 flow-root">
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </div>
@@ -365,6 +368,7 @@ import {
 
 import BannerAcion from "@/components/Banner/BannerAction.vue";
 import Currents from "@/components/Banner/Currents.vue";
+import ThemeToggle from "@/components/Common/ThemeToggle.vue";
 
 const navigation = {
   categories: [
@@ -397,10 +401,12 @@ const open = ref(false);
 
 <script>
 import CategoryList from "@/components/Category/CategoryList.vue";
+import ThemeToggle from "@/components/Common/ThemeToggle.vue";
 
 export default {
   components: {
     CategoryList,
+    ThemeToggle,
   },
   data() {
     return {

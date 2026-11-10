@@ -39,7 +39,7 @@
         </button>
 
 
-        <a v-if="product.express_payment_link" @click.prevent="handleExpressCheckout"
+        <a v-if="canShowExpressOnProductPage" @click.prevent="handleExpressCheckout"
           class="inline-flex items-center justify-center rounded-md border-2 border-transparent bg-blue-600 bg-none px-12 py-3 text-center text-base font-bold text-white transition-all duration-200 ease-in-out focus:shadow hover:bg-blue-500 xs:w-full lg:w-auto">
           <svg xmlns="http://www.w3.org/2000/svg" class="shrink-0 mr-3 h-5 w-5" fill="none" viewBox="0 0 24 24"
             stroke="currentColor" stroke-width="2">
@@ -113,7 +113,11 @@ export default {
     };
   },
   computed: {
-
+    canShowExpressOnProductPage() {
+      if (!this.product.express_payment_link) return false;
+      if (!Array.isArray(this.product.payment_methods)) return true;
+      return this.product.payment_methods.includes('express');
+    },
   },
   methods: {
     addToCart() {

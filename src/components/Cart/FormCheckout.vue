@@ -119,75 +119,48 @@
           </div>
         </div>
 
-        <div class="relative z-0 w-full mb-5 mt-5 group">
-          <input
-            @input="v$?.form.colony.$touch()"
-            v-model="form.colony"
-            type="text"
-            name="colony"
-            id="floating_colony"
-            class="peer input-cart"
-            required
-            placeholder="Colonia*"
-          />
+        <AppInput
+          v-model="form.colony"
+          label="Colonia*"
+          type="text"
+          @input="v$?.form.colony.$touch()"
+          required
+        >
+          <template #error>
+            <span class="text-red-500 text-sm" v-if="errors && errors.colony">{{ formatError(errors.colony) }}</span>
+            <span class="text-red-500 text-sm" v-if="v$?.form.colony.$error">{{ v$?.form.colony.$errors[0].$message }}</span>
+          </template>
+        </AppInput>
 
-          <span
-            class="text-red-500 text-sm"
-            v-if="this.errors && this.errors.colony"
-          >
-            {{ formatError(this.errors.colony) }}
-          </span>
-          <span class="text-red-500 text-sm" v-if="v$?.form.colony.$error">
-            {{ v$?.form.colony.$errors[0].$message }}
-          </span>
-        </div>
+        <AppInput
+          v-model="form.delegation_or_municipality"
+          label="Delegación o Municipio*"
+          type="text"
+          @input="v$?.form.delegation_or_municipality.$touch()"
+          required
+        >
+          <template #error>
+            <span class="text-red-500 text-sm" v-if="errors && errors.delegation_or_municipality">{{ formatError(errors.delegation_or_municipality) }}</span>
+            <span class="text-red-500 text-sm" v-if="v$?.form.delegation_or_municipality.$error">{{ v$?.form.delegation_or_municipality.$errors[0].$message }}</span>
+          </template>
+        </AppInput>
 
-        <div class="relative z-0 w-full mb-5 mt-5 group">
-          <input
-            @input="v$?.form.delegation_or_municipality.$touch()"
-            v-model="form.delegation_or_municipality"
-            name="delegation_or_municipality"
-            id="floating_delegation_or_municipality"
-            class="peer input-cart"
-            required
-            placeholder="Delegación o Municipio*"
-          />
-          <span
-            class="text-red-500 text-sm"
-            v-if="this.errors && this.errors.delegation_or_municipality"
-            >{{ formatError(this.errors.delegation_or_municipality) }}</span
-          >
-          <span
-            class="text-red-500 text-sm"
-            v-if="v$?.form.delegation_or_municipality.$error"
-          >
-            {{ v$?.form.delegation_or_municipality.$errors[0].$message }}
-          </span>
-        </div>
-        <div class="relative z-0 w-full mb-5 mt-5 group">
-          <input
-            v-model="form.city"
-            type="text"
-            name="city"
-            id="floating_city"
-            class="peer input-cart"
-            required
-            placeholder="Ciudad *"
-          />
+        <AppInput
+          v-model="form.city"
+          label="Ciudad*"
+          type="text"
+          required
+        >
+          <template #error>
+            <span class="text-red-500 text-sm" v-if="v$?.form.city.$error">{{ v$?.form.city.$errors[0].$message }}</span>
+          </template>
+        </AppInput>
 
-          <span class="text-red-500 text-sm" v-if="v$?.form.city.$error">
-            {{ v$?.form.city.$errors[0].$message }}
-          </span>
-        </div>
-        <div class="relative z-0 w-full mb-5 mt-5 group">
-          <input
-            v-model="form.additional_details"
-            name="additional_details"
-            id="floating_additional_details"
-            class="peer input-cart"
-            placeholder="¿Alguna referencia?"
-          />
-        </div>
+        <AppInput
+          v-model="form.additional_details"
+          label="¿Alguna referencia?"
+          type="text"
+        />
 
         <h5 class="text-1xl font-bold tracking-tight text-gray-900 sm:tc">
           Estado

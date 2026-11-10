@@ -95,7 +95,7 @@ const routes = [
         path: '/user-area/',
         name: 'user-area',
         component: UserArea,
-        meta: { requiresRole: 'admin' },
+        meta: { permission: 'user-area' },
       },
       {
         path: '/search/products/:q',
@@ -113,55 +113,55 @@ const routes = [
         path: '/search-leads/',
         name: 'search-lead',
         component: SearchLead,
-        meta: { requiresAuth: true, requiresRole: 'admin' },
+        meta: { requiresAuth: true, permission: 'search-leads' },
       },
       {
         path: '/search-users/',
         name: 'search-users',
         component: SearchUsers,
-        meta: { requiresAuth: true, requiresRole: 'admin' },
+        meta: { requiresAuth: true, permission: 'search-users' },
       },
       {
         path: '/search-orders/',
         name: 'search-orders',
         component: Searchorders,
-        meta: { requiresAuth: true, requiresRole: 'admin' },
+        meta: { requiresAuth: true, permission: 'search-orders' },
       },
       {
         path: '/search-orders/:id',
         name: 'search-orders-with-id',
         component: Searchorders,
-        meta: { requiresAuth: true, requiresRole: 'admin' },
+        meta: { requiresAuth: true, permission: 'search-orders' },
       },
       {
         path: 'impact',
         name: 'impact',
         component: Impact,
-        meta: { requiresRole: 'admin' },
+        meta: { permission: 'impact' },
       },
       {
         path: 'experiencia',
         name: 'experiencia',
         component: Advanced,
-        meta: { requiresRole: 'admin' },
+        meta: { permission: 'experiencia' },
       },
       {
         path: 'stock',
         name: 'stock',
         component: StockView,
-        meta: { requiresRole: 'admin' },
+        meta: { permission: 'stock' },
       },
       {
         path: 'agregar-producto',
         name: 'add-product',
         component: AddProduct,
-        meta: { requiresAuth: true, requiresRole: 'admin' },
+        meta: { requiresAuth: true, permission: 'add-product' },
       },
       {
         path: 'multicalendar',
         name: 'multicalendar',
         component: MultiCalendar,
-        meta: { requiresRole: 'admin' },
+        meta: { permission: 'multicalendar' },
       },
     ],
    
@@ -182,13 +182,13 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const isAuthenticated = store.getters.isAuthenticated;
-  const profile = store.getters.profile;
+  const permissions = store.getters.permissions;
 
   if (to.meta.requiresAuth && !isAuthenticated) {
     return next('/');
   }
 
-  if (to.meta.requiresRole && profile !== to.meta.requiresRole) {
+  if (to.meta.permission && !permissions.includes(to.meta.permission)) {
     return next('/');
   }
 

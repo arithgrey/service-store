@@ -70,32 +70,31 @@
                       <p class="mt-0.5 text-sm text-gray-500">Envío gratis</p>
                       <div class="mt-6">
 
-                        <router-link                         
-                        v-if="showReviewAndPay"
+                        <router-link
+                        v-if="canPayStripe"
                         @click.prevent="handleReviewAndPay"
                         @click="open = false"
-                        class="flex items-center justify-center 
-                        rounded-md border border-transparent bg-slate-900 px-6 py-3 text-base font-medium text-white shadow-sm 
+                        class="flex items-center justify-center
+                        rounded-md border border-transparent bg-slate-900 px-6 py-3 text-base font-medium text-white shadow-sm
                         hover:bg-slate-950"
                         to="/checkout">Revisar y Pagar
                         </router-link>
 
-                        <router-link                         
-                        v-if="showReviewAndPay"
+                        <router-link
+                        v-if="canPayContraEntrega"
                         @click.prevent="handleReviewAndPay"
                         @click="open = false"
-                        class="flex items-center justify-center  mt-4
-                        rounded-md border border-transparent bg-blue-800 px-6 py-3 text-base font-medium text-white shadow-sm 
+                        class="flex items-center justify-center mt-4
+                        rounded-md border border-transparent bg-blue-800 px-6 py-3 text-base font-medium text-white shadow-sm
                         hover:bg-slat-950"
                         to="/checkout-pago-contra-entrega">Paga al recibir
                         </router-link>
-                        
+
                         <div
-                        v-if="!showReviewAndPay"                        
-                        class="flex items-center justify-center 
-                        rounded-md border border-transparent bg-slate-400 px-6 py-3 text-base font-medium text-white shadow-sm 
-                        hover:bg-slate-400"
-                        >Revisar y Pagar
+                        v-if="!canPayStripe && !canPayContraEntrega && hasItemsInCart"
+                        class="flex items-center justify-center
+                        rounded-md border border-transparent bg-slate-400 px-6 py-3 text-base font-medium text-white shadow-sm"
+                        >Sin métodos de pago disponibles
                         </div> 
                          
                         <ExpressPayment/>                     
@@ -114,7 +113,7 @@
                           </button>
                           
                           <button
-                            v-if="showReviewAndPay"
+                            v-if="hasItemsInCart"
                             type="button"
                             class="font-medium text-red-600 hover:text-red-500 text-xs"
                             @click="clearCart"
@@ -199,9 +198,17 @@ export default {
 
   },
   computed:{
-    showReviewAndPay() {      
-      return (this.$store.getters.totalItemsInCart) > 0;
-    },    
+    canPayStripe() {
+      return this.$store.getters.totalItemsInCart > 0
+        && this.$store.getters.cartPaymentMethods.includes('stripe');
+    },
+    canPayContraEntrega() {
+      return this.$store.getters.totalItemsInCart > 0
+        && this.$store.getters.cartPaymentMethods.includes('contra_entrega');
+    },
+    hasItemsInCart() {
+      return this.$store.getters.totalItemsInCart > 0;
+    },
     totalPriceQuantity() {
       const total = this.$store.getters.getProductsFromCart.reduce((acc, product) => {
         let total_quantity = product.price * product.quantity;

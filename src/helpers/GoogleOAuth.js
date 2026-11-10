@@ -86,10 +86,11 @@ export default class GoogleOAuthHelper {
 
     const { token, refresh_token, user } = authData;
 
-    this.store.commit('setUser', user);
     this.store.commit('setToken', token);
     this.store.commit('setRefreshToken', refresh_token);
     this.store.commit('setProfile', user.profile);
+    this.store.commit('setPermissions', authData.permissions || []);
+    this.store.commit('setUser', user);
   }
 
   /**

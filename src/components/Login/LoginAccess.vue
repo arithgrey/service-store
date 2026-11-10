@@ -151,10 +151,11 @@ export default {
         const refresh_token = response.data.refresh_token;        
         const user = response.data.user;
 
-        this.$store.commit('setUser', user); 
-        this.$store.commit('setToken', token); 
-        this.$store.commit('setRefreshToken', refresh_token); 
-        this.$store.commit('setProfile', user.profile); 
+        this.$store.commit('setToken', token);
+        this.$store.commit('setRefreshToken', refresh_token);
+        this.$store.commit('setProfile', user.profile);
+        this.$store.commit('setPermissions', response.data.permissions || []);
+        this.$store.commit('setUser', user);
         
          switch (profile) {
           case 'ecommerce':

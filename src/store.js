@@ -133,6 +133,18 @@ export default createStore({
       }));
       return products;
     },
+    cartPaymentMethods: (state) => {
+      if (state.cart.length === 0) return [];
+      const allMethods = state.cart.map(item => {
+        const methods = item.product.payment_methods;
+        return Array.isArray(methods) && methods.length > 0
+          ? methods
+          : ['stripe', 'contra_entrega', 'express']; // backward compat con datos viejos en localStorage
+      });
+      return allMethods.reduce((acc, methods) =>
+        acc.filter(m => methods.includes(m))
+      );
+    },
   },
   actions: {
 

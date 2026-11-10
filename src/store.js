@@ -36,6 +36,7 @@ export default createStore({
     token: localStorage.getItem('token') || null,
     refresh_token: localStorage.getItem('refresh_token') || null,
     profile: localStorage.getItem('profile') || null,
+    permissions: JSON.parse(localStorage.getItem('permissions') || '[]'),
     storeId:1,
     cart: getCartFromStorage(),
     showDialog: false,
@@ -57,12 +58,20 @@ export default createStore({
       state.profile = profile;
       localStorage.setItem('profile', profile);
     },
+    setPermissions(state, permissions) {
+      state.permissions = permissions;
+      localStorage.setItem('permissions', JSON.stringify(permissions));
+    },
     clearToken(state) {
       state.token = null;
       state.user = null;
+      state.profile = null;
+      state.permissions = [];
       localStorage.removeItem('token');
       localStorage.removeItem('refresh_token');
       localStorage.removeItem('user');
+      localStorage.removeItem('profile');
+      localStorage.removeItem('permissions');
     },
     addToCart(state, product) {
       const existingItem = state.cart.find(item => item.product.id === product.id);
@@ -107,6 +116,12 @@ export default createStore({
     },
     isAdmin(state) {
       return state.profile === 'admin';
+    },
+    permissions(state) {
+      return state.permissions;
+    },
+    hasPermission: (state) => (slug) => {
+      return state.permissions.includes(slug);
     },
     totalItemsInCart: (state) => {
       return state.cart.reduce((total, item) => total + item.quantity, 0);

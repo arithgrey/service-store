@@ -173,6 +173,9 @@
                         @payment-methods-updated="$emit('payment-methods-updated', $event)"
                       />
 
+                      <!-- Entrega Agendada -->
+                      <ProductDeliverySchedulingConfig :product="product" />
+
                       <!-- Editar precio -->
                       <div v-if="editPriceMode" class="mt-5">
                         <label for="price" class="text-sm text-gray-900 border-b text-base">Actualizar precio:</label>
@@ -560,6 +563,7 @@ import ProductComponentsConfig from '@/components/Products/ProductComponentsConf
 import ProductImageConfig from '@/components/Products/ProductImageConfig.vue';
 import ProductLandingConfig from '@/components/Products/ProductLandingConfig.vue';
 import ProductPaymentMethodsConfig from '@/components/Products/ProductPaymentMethodsConfig.vue';
+import ProductDeliverySchedulingConfig from '@/components/Products/ProductDeliverySchedulingConfig.vue';
 
 import {
   Bars3Icon,
@@ -589,7 +593,8 @@ export default {
     ProductComponentsConfig,
     ProductImageConfig,
     ProductLandingConfig,
-    ProductPaymentMethodsConfig
+    ProductPaymentMethodsConfig,
+    ProductDeliverySchedulingConfig
   },
   props: {
     product: {

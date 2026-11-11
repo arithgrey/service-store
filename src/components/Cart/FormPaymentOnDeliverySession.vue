@@ -108,7 +108,25 @@
               <strong>Dirección seleccionada:</strong> {{ selectedAddressInfo.formattedAddress }}
             </p>
           </div>
-  
+
+          <!-- Selector de fecha de entrega -->
+          <div v-if="requiresDeliveryScheduling" class="mt-6">
+            <h5 class="text-xl font-bold tracking-tight text-gray-900 mb-2">
+              ¿Cuándo quieres recibir tu pedido?
+            </h5>
+            <p class="text-sm text-gray-600 mb-4">
+              Selecciona la fecha en que te gustaría recibir tu pedido
+            </p>
+            <DeliveryDatePicker
+              :mode="deliveryMode"
+              :min-days="minDeliveryDays"
+              @date-selected="onDeliveryDateSelected"
+            />
+            <p v-if="deliveryDateRequired" class="mt-2 text-xs text-red-500">
+              Selecciona una fecha de entrega para continuar
+            </p>
+          </div>
+
           <button
             :disabled="loading"
             type="submit"
@@ -128,12 +146,16 @@
   import * as utilities from "@/rules/utilities.js";
   import * as utilitiesLeads from "@/components/Cart/js/leads.js";
   import AddressAutocomplete from "@/components/Cart/AddressAutocomplete.vue";
-  
+  import DeliveryDatePicker from "@/components/Delivery/DeliveryDatePicker.vue";
+
   export default {
     data() {
       return {
         ...fields,
         selectedAddressInfo: null,
+        deliveryDate: null,
+        deliveryDateEnd: null,
+        deliveryDateRequired: false,
         userDataLoaded: false,
         isFieldEdited: {
           name: false,
@@ -166,7 +188,16 @@
       },
       currentUser() {
         return this.$store.getters.user;
-      }
+      },
+      requiresDeliveryScheduling() {
+        return this.$store.getters.cartRequiresDeliveryScheduling;
+      },
+      deliveryMode() {
+        return this.$store.getters.cartDeliveryMode;
+      },
+      minDeliveryDays() {
+        return this.$store.getters.cartMinDeliveryDays;
+      },
     },
     mounted() {
       this.loadUserData();
@@ -252,11 +283,17 @@
         return true;
       },
   
+      onDeliveryDateSelected({ start, end }) {
+        this.deliveryDate = start;
+        this.deliveryDateEnd = end;
+        this.deliveryDateRequired = false;
+      },
+
       async processPaymentOnDelivery() {
-        
+
           this.cleanErrors();
           this.form.products = this.$store.getters.getProductsFromCart;
-          
+
           // ✅ NUEVO: Agregar el email del usuario autenticado si existe
           if (this.currentUser && this.currentUser.email) {
             this.form.email = this.currentUser.email;
@@ -264,14 +301,25 @@
           } else {
             console.warn('⚠️ No se pudo obtener el email del usuario autenticado');
           }
-          
+
           console.log('📤 Datos del formulario enviados:', {
             name: this.form.name,
             phone_number: this.form.phone_number,
             email: this.form.email,
             products_count: this.form.products.length
           });
-          
+
+          if (this.requiresDeliveryScheduling) {
+            if (!this.deliveryDate) {
+              this.deliveryDateRequired = true;
+              return null;
+            }
+            this.form.delivery_date = this.deliveryDate;
+            if (this.deliveryDateEnd) {
+              this.form.delivery_date_end = this.deliveryDateEnd;
+            }
+          }
+
           return await this.$axios.post("enid/order-payment-on-delivery/pod/", this.form);
       },
   
@@ -300,7 +348,8 @@
     },
 
     components: {
-      AddressAutocomplete
+      AddressAutocomplete,
+      DeliveryDatePicker
     },
   };
   </script>

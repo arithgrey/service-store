@@ -17,6 +17,7 @@
         :key="index"
         :day="day"
         :is-selected="isDateSelected(day)"
+        :is-disabled="day.isDisabled"
         @click="$emit('date-selected', day)"
       />
     </div>
@@ -44,8 +45,13 @@ export default {
     },
     deliveryStats: {
       type: Object,
-      required: true,
+      required: false,
       default: () => ({})
+    },
+    minDate: {
+      type: Object,
+      required: false,
+      default: null
     },
     selectedDate: {
       type: Object,
@@ -89,7 +95,8 @@ export default {
           isCurrentMonth,
           isPast,
           isToday,
-          deliveryCount
+          deliveryCount,
+          isDisabled: this.minDate ? day.isBefore(this.minDate, 'day') : false
         });
 
         day.add(1, 'day');

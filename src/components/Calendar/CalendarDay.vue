@@ -1,7 +1,7 @@
 <template>
   <button
     @click="handleClick"
-    :disabled="!day.isCurrentMonth"
+    :disabled="!day.isCurrentMonth || isDisabled"
     :class="dayClasses"
     class="relative h-16 flex flex-col items-center justify-center text-sm rounded-lg transition-all"
   >
@@ -32,6 +32,11 @@ export default {
       type: Boolean,
       required: false,
       default: false
+    },
+    isDisabled: {
+      type: Boolean,
+      required: false,
+      default: false
     }
   },
   
@@ -41,7 +46,7 @@ export default {
     dayClasses() {
       const classes = [];
 
-      if (!this.day.isCurrentMonth) {
+      if (!this.day.isCurrentMonth || this.isDisabled) {
         classes.push('text-gray-300 cursor-not-allowed');
       } else {
         classes.push('text-gray-900 hover:bg-gray-100 cursor-pointer');
@@ -65,7 +70,7 @@ export default {
   
   methods: {
     handleClick() {
-      if (!this.day.isCurrentMonth) return;
+      if (!this.day.isCurrentMonth || this.isDisabled) return;
       this.$emit('click', this.day);
     }
   }

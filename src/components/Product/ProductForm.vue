@@ -189,24 +189,53 @@
         <label class="block text-sm font-medium text-gray-700 mb-2">
           Métodos de Pago Habilitados
         </label>
-        <div class="space-y-2">
-          <label
-            v-for="method in availablePaymentMethods"
-            :key="method.slug"
-            class="flex items-center space-x-2 cursor-pointer"
-          >
+        <PaymentMethodCheckboxes v-model="formData.payment_methods" />
+      </div>
+
+      <!-- Configuración de Entrega -->
+      <div class="mt-6">
+        <label class="block text-sm font-medium text-gray-700 mb-3">
+          Configuración de Entrega
+        </label>
+
+        <label class="flex items-center space-x-2 cursor-pointer mb-3">
+          <input
+            type="checkbox"
+            v-model="formData.allows_scheduled_delivery"
+            class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span class="text-sm text-gray-700">
+            Permitir que el cliente agende la fecha de entrega
+          </span>
+        </label>
+
+        <div v-if="formData.allows_scheduled_delivery" class="ml-6 space-y-3">
+          <label class="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
-              :value="method.slug"
-              v-model="formData.payment_methods"
+              v-model="formData.is_service"
               class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            <span class="text-sm text-gray-700">{{ method.name }}</span>
+            <span class="text-sm text-gray-700">
+              Es un servicio (el cliente selecciona un rango de fechas)
+            </span>
           </label>
+
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">
+              Días mínimos de anticipación
+            </label>
+            <input
+              type="number"
+              v-model.number="formData.min_delivery_days"
+              min="0"
+              class="w-24 border border-gray-300 rounded px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500"
+            />
+            <p class="text-xs text-gray-500 mt-1">
+              Días mínimos antes de hoy que el cliente puede seleccionar como fecha de entrega
+            </p>
+          </div>
         </div>
-        <p v-if="formData.payment_methods.length === 0" class="mt-1 text-xs text-red-500">
-          Selecciona al menos un método de pago
-        </p>
       </div>
 
       <!-- Botones de acción -->
@@ -235,6 +264,7 @@
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue'
 import { XMarkIcon } from '@heroicons/vue/24/outline'
 import ImageUploader from '@/components/Products/ImageUploader.vue';
+import PaymentMethodCheckboxes from '@/components/Products/PaymentMethodCheckboxes.vue';
 
 export default {
   name: 'ProductForm',
@@ -245,7 +275,8 @@ export default {
     TransitionChild,
     TransitionRoot,
     XMarkIcon,
-    ImageUploader
+    ImageUploader,
+    PaymentMethodCheckboxes
   },
   props: {
     initialData: {
@@ -255,14 +286,16 @@ export default {
         specific_name: '',
         price: '',
         category: '',
-        payment_methods: ['stripe', 'contra_entrega', 'express']
+        payment_methods: ['stripe', 'contra_entrega', 'express'],
+        allows_scheduled_delivery: false,
+        is_service: false,
+        min_delivery_days: 1,
       })
     }
   },
   data() {
     return {
       formData: { ...this.initialData },
-      availablePaymentMethods: [],
       categories: [],
       isSubmitting: false,
       showCreateCategoryModal: false,
@@ -276,18 +309,8 @@ export default {
   },
   async mounted() {
     await this.loadCategories();
-    await this.loadPaymentMethods();
   },
   methods: {
-    async loadPaymentMethods() {
-      try {
-        const response = await this.$axios.get('enid/payment-methods/');
-        this.availablePaymentMethods = response.data;
-      } catch (error) {
-        console.error('Error cargando métodos de pago:', error);
-      }
-    },
-
     async loadCategories() {
       try {
         const response = await this.$axios.get('enid/categorias/');
@@ -409,6 +432,10 @@ export default {
           });
         }
 
+        formData.append('allows_scheduled_delivery', this.formData.allows_scheduled_delivery ? 'true' : 'false');
+        formData.append('is_service', this.formData.is_service ? 'true' : 'false');
+        formData.append('min_delivery_days', this.formData.min_delivery_days || 1);
+
         // Agregar imágenes si existen
         if (this.productImages?.images) {
           this.productImages.images.forEach((file, index) => {
@@ -462,7 +489,10 @@ export default {
         specific_name: '',
         price: '',
         category: '',
-        payment_methods: ['stripe', 'contra_entrega', 'express']
+        payment_methods: ['stripe', 'contra_entrega', 'express'],
+        allows_scheduled_delivery: false,
+        is_service: false,
+        min_delivery_days: 1,
       };
       this.$refs.imageUploader?.reset();
       this.productImages = null;

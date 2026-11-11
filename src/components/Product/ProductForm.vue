@@ -184,6 +184,31 @@
         </div>
       </div>
 
+      <!-- Métodos de pago -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Métodos de Pago Habilitados
+        </label>
+        <div class="space-y-2">
+          <label
+            v-for="method in availablePaymentMethods"
+            :key="method.slug"
+            class="flex items-center space-x-2 cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              :value="method.slug"
+              v-model="formData.payment_methods"
+              class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span class="text-sm text-gray-700">{{ method.name }}</span>
+          </label>
+        </div>
+        <p v-if="formData.payment_methods.length === 0" class="mt-1 text-xs text-red-500">
+          Selecciona al menos un método de pago
+        </p>
+      </div>
+
       <!-- Botones de acción -->
       <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
         <button
@@ -229,13 +254,15 @@ export default {
         name: '',
         specific_name: '',
         price: '',
-        category: ''
+        category: '',
+        payment_methods: ['stripe', 'contra_entrega', 'express']
       })
     }
   },
   data() {
     return {
       formData: { ...this.initialData },
+      availablePaymentMethods: [],
       categories: [],
       isSubmitting: false,
       showCreateCategoryModal: false,
@@ -249,8 +276,18 @@ export default {
   },
   async mounted() {
     await this.loadCategories();
+    await this.loadPaymentMethods();
   },
   methods: {
+    async loadPaymentMethods() {
+      try {
+        const response = await this.$axios.get('enid/payment-methods/');
+        this.availablePaymentMethods = response.data;
+      } catch (error) {
+        console.error('Error cargando métodos de pago:', error);
+      }
+    },
+
     async loadCategories() {
       try {
         const response = await this.$axios.get('enid/categorias/');
@@ -341,6 +378,11 @@ export default {
           throw new Error('Por favor completa todos los campos requeridos');
         }
 
+        if (!this.formData.payment_methods || this.formData.payment_methods.length === 0) {
+          this.$emit('error', 'Selecciona al menos un método de pago');
+          return;
+        }
+
         // Validar precio
         const price = parseFloat(this.formData.price);
         if (isNaN(price) || price < 0) {
@@ -360,6 +402,12 @@ export default {
         formData.append('min_stock', 1);
         formData.append('max_stock', 100);
         formData.append('es_publico', true);
+
+        if (this.formData.payment_methods && this.formData.payment_methods.length > 0) {
+          this.formData.payment_methods.forEach(slug => {
+            formData.append('payment_methods', slug);
+          });
+        }
 
         // Agregar imágenes si existen
         if (this.productImages?.images) {
@@ -413,7 +461,8 @@ export default {
         name: '',
         specific_name: '',
         price: '',
-        category: ''
+        category: '',
+        payment_methods: ['stripe', 'contra_entrega', 'express']
       };
       this.$refs.imageUploader?.reset();
       this.productImages = null;

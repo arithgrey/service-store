@@ -161,10 +161,16 @@
                       </div>
 
                       <!-- Stock Configuration -->
-                      <ProductInventoryConfig 
+                      <ProductInventoryConfig
                         :product="product"
                         @min-stock-updated="handleMinStockUpdate"
                         @max-stock-updated="handleMaxStockUpdate"
+                      />
+
+                      <!-- Métodos de Pago -->
+                      <ProductPaymentMethodsConfig
+                        :product="product"
+                        @payment-methods-updated="$emit('payment-methods-updated', $event)"
                       />
 
                       <!-- Editar precio -->
@@ -553,6 +559,7 @@ import ProductInventoryConfig from '@/components/Products/ProductInventoryConfig
 import ProductComponentsConfig from '@/components/Products/ProductComponentsConfig.vue';
 import ProductImageConfig from '@/components/Products/ProductImageConfig.vue';
 import ProductLandingConfig from '@/components/Products/ProductLandingConfig.vue';
+import ProductPaymentMethodsConfig from '@/components/Products/ProductPaymentMethodsConfig.vue';
 
 import {
   Bars3Icon,
@@ -581,7 +588,8 @@ export default {
     ProductInventoryConfig,
     ProductComponentsConfig,
     ProductImageConfig,
-    ProductLandingConfig
+    ProductLandingConfig,
+    ProductPaymentMethodsConfig
   },
   props: {
     product: {

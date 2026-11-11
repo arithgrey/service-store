@@ -145,6 +145,26 @@ export default createStore({
         acc.filter(m => methods.includes(m))
       );
     },
+    cartRequiresDeliveryScheduling: (state) => {
+      return state.cart.some(item => {
+        const p = item.product;
+        return p.allows_scheduled_delivery === true
+          && Array.isArray(p.payment_methods)
+          && p.payment_methods.includes('contra_entrega');
+      });
+    },
+    cartDeliveryMode: (state) => {
+      const hasService = state.cart.some(item =>
+        item.product.allows_scheduled_delivery && item.product.is_service
+      );
+      return hasService ? 'range' : 'single';
+    },
+    cartMinDeliveryDays: (state) => {
+      const days = state.cart
+        .filter(item => item.product.allows_scheduled_delivery)
+        .map(item => item.product.min_delivery_days || 1);
+      return days.length > 0 ? Math.max(...days) : 1;
+    },
   },
   actions: {
 

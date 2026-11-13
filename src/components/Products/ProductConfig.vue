@@ -917,7 +917,9 @@ export default {
       }
     },
     onProductUpdated(updated) {
-      this.product = { ...this.product, ...updated };
+      // Mutar en sitio (no reasignar el prop readonly) para que el badge
+      // refresque en vivo sin lanzar "'set' on proxy ... property 'product'".
+      Object.assign(this.product, updated);
       this.$emit('certification-updated', updated);
     },
     handleMinStockUpdate(newMinStock) {

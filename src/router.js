@@ -170,8 +170,28 @@ const routes = [
         component: UserPermissionsPanel,
         meta: { requiresAuth: true, permission: 'user-permissions' },
       },
+      {
+        path: '/ingresos',
+        component: () => import('@/views/Earnings/EarningsDashboard.vue'),
+        meta: { requiresAuth: true, permission: 'ingresos' },
+        redirect: '/ingresos/rendimiento',
+        children: [
+          {
+            path: 'rendimiento',
+            component: () => import('@/views/Earnings/Rendimiento.vue'),
+          },
+          {
+            path: 'pendientes',
+            component: () => import('@/views/Earnings/CobrosPendientes.vue'),
+          },
+          {
+            path: 'recibidos',
+            component: () => import('@/views/Earnings/CobrosRecibidos.vue'),
+          },
+        ],
+      },
     ],
-   
+
   },
 ];
 

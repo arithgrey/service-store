@@ -3,7 +3,7 @@
     <!-- Fecha actual -->
     <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
       <div>
-        <p class="text-sm font-medium text-gray-700">Fecha actual de entrega:</p>
+        <p class="text-sm font-medium text-gray-700">Fecha de entrega (editable):</p>
         <p class="text-lg font-semibold text-gray-900">
           {{ formatDeliveryDate(order.delivery_date) }}
         </p>

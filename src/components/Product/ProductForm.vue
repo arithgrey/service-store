@@ -201,39 +201,41 @@
         <label class="flex items-center space-x-2 cursor-pointer mb-3">
           <input
             type="checkbox"
-            v-model="formData.allows_scheduled_delivery"
+            v-model="formData.is_service"
             class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
           />
           <span class="text-sm text-gray-700">
-            Permitir que el cliente agende la fecha de entrega
+            Es un servicio (hospedaje, renta, etc.)
           </span>
         </label>
 
-        <div v-if="formData.allows_scheduled_delivery" class="ml-6 space-y-3">
-          <label class="flex items-center space-x-2 cursor-pointer">
+        <div v-if="formData.is_service" class="ml-6 space-y-3">
+          <label class="flex items-center space-x-2 cursor-pointer mb-3">
             <input
               type="checkbox"
-              v-model="formData.is_service"
+              v-model="formData.allows_scheduled_delivery"
               class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <span class="text-sm text-gray-700">
-              Es un servicio (el cliente selecciona un rango de fechas)
+              Habilitar agendamiento de fecha
             </span>
           </label>
 
-          <div>
-            <label class="block text-xs text-gray-600 mb-1">
-              Días mínimos de anticipación
-            </label>
-            <input
-              type="number"
-              v-model.number="formData.min_delivery_days"
-              min="0"
-              class="w-24 border border-gray-300 rounded px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500"
-            />
-            <p class="text-xs text-gray-500 mt-1">
-              Días mínimos antes de hoy que el cliente puede seleccionar como fecha de entrega
-            </p>
+          <div v-if="formData.allows_scheduled_delivery" class="ml-6 space-y-3">
+            <div>
+              <label class="block text-xs text-gray-600 mb-1">
+                Días mínimos de anticipación
+              </label>
+              <input
+                type="number"
+                v-model.number="formData.min_delivery_days"
+                min="0"
+                class="w-24 border border-gray-300 rounded px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500"
+              />
+              <p class="text-xs text-gray-500 mt-1">
+                El cliente selecciona un rango de fechas (inicio – fin). Para un día específico, elige el mismo día en ambos campos.
+              </p>
+            </div>
           </div>
         </div>
       </div>

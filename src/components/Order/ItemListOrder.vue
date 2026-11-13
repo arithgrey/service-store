@@ -35,12 +35,15 @@
             </p>
             <span class="mx-2 text-sm text-gray-700">|</span>
             <p class="block text-sm">
-              {{ timePassed(item.created_at) }}
+              <span class="text-gray-500">Creado:</span> {{ timePassed(item.created_at) }}
             </p>
           </div>
           <div class="flex justify-between items-center mt-3">
             <TypeOfPayment :paymentOnDelivery="item.payment_on_delivery" />
-            
+          </div>
+          <div v-if="item.delivery_date" class="mt-3 p-2 bg-blue-50 rounded-lg border border-blue-100">
+            <p class="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-1">Entrega solicitada</p>
+            <DeliveryDateDisplay :delivery-date="item.delivery_date" :delivery-date-end="item.delivery_date_end" />
           </div>
         </div>
       </div>
@@ -53,13 +56,15 @@ import { timePassed } from "@/helpers/time.js";
 import CartTotal from "@/components/Order/CartTotal.vue";
 import TypeOfPayment from "@/components/Order/TypeOfPayment.vue";
 import CustomerInfo from "@/components/Order/CustomerInfo.vue";
+import DeliveryDateDisplay from "@/components/Order/DeliveryDateDisplay.vue";
 import { get_status_label, get_order_bg_class } from "@/helpers/OrderHelper.js";
 
 export default {
   components: {
     CartTotal,
     TypeOfPayment,
-    CustomerInfo
+    CustomerInfo,
+    DeliveryDateDisplay,
   },
   props: {
     orders: {

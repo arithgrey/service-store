@@ -24,7 +24,7 @@
       </div>
 
       <p class="block text-sm text-right">
-        {{ timePassed(order.created_at) }}
+        <span class="text-gray-500">Creado:</span> {{ timePassed(order.created_at) }}
         <TypeOfPayment :paymentOnDelivery="order.payment_on_delivery" />
 
       </p>
@@ -43,8 +43,8 @@
           <div class="lg:row-span-3 lg:mt-0 space-y-6">
             <!-- Fecha de Entrega -->
             <div>
-              <h1 class="font-semibold text-gray-900 mb-3">Fecha de Entrega</h1>
-              <DeliveryDateEditor 
+              <h1 class="font-semibold text-gray-900 mb-1">Fecha de Entrega</h1>
+              <DeliveryDateEditor
                 :order="order"
                 @delivery-date-updated="handleDeliveryDateUpdated"
               />
@@ -71,6 +71,7 @@ import TypeOfPayment from "@/components/Order/TypeOfPayment.vue";
 import Steps from "@/components/Delivery/Steps.vue";
 import OrderStatusButton from "@/components/Order/OrderStatusButton.vue";
 import DeliveryDateEditor from "@/components/Order/DeliveryDateEditor.vue";
+import DeliveryDateDisplay from "@/components/Order/DeliveryDateDisplay.vue";
 import CustomerInfo from "@/components/Order/CustomerInfo.vue";
 
 export default {
@@ -81,6 +82,7 @@ export default {
     Steps,
     OrderStatusButton,
     DeliveryDateEditor,
+    DeliveryDateDisplay,
     CustomerInfo,
   },
   props: {

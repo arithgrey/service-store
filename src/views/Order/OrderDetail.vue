@@ -31,6 +31,14 @@
             </h1>
             <AddressDetail :order="order" />
 
+            <div v-if="order.delivery_date" class="mt-5">
+              <h1 class="font-semibold text-gray-900">Fecha tentativa de entrega</h1>
+              <DeliveryDateDisplay
+                :delivery-date="order.delivery_date"
+                :delivery-date-end="order.delivery_date_end"
+              />
+            </div>
+
           </div>
 
           <div
@@ -57,6 +65,7 @@ import ProductItem from "@/components/Products/ProductItemOrder.vue";
 import AddressDetail from "@/components/Address/AddressDetail.vue";
 import TypeOfPayment from "@/components/Order/TypeOfPayment.vue";
 import Steps from "@/components/Delivery/Steps.vue";
+import DeliveryDateDisplay from "@/components/Order/DeliveryDateDisplay.vue";
 
 import moment from "moment";
 import "moment/locale/es";
@@ -66,7 +75,8 @@ export default {
     ProductItem,
     AddressDetail,
     TypeOfPayment,
-    Steps
+    Steps,
+    DeliveryDateDisplay,
   },
   props: {},
   data() {

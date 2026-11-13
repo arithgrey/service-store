@@ -172,8 +172,9 @@ const routes = [
       },
       {
         path: '/ingresos',
+        name: 'ingresos',
         component: () => import('@/views/Earnings/EarningsDashboard.vue'),
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, permission: 'ingresos' },
         redirect: '/ingresos/rendimiento',
         children: [
           {

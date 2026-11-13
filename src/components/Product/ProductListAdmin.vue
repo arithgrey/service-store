@@ -193,7 +193,18 @@
               >
                 Ver Detalles
               </router-link>
-              
+
+              <button
+                :data-test="`open-manual-sale-${product.id}`"
+                @click="openSalePanel(product)"
+                class="inline-flex items-center px-3 py-1 border border-indigo-300 rounded-md text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
+              >
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                Registrar Venta Manual
+              </button>
+
               <button
                 @click="toggleVisibility(product)"
                 :class="[
@@ -315,12 +326,27 @@
         </div>
       </Dialog>
     </TransitionRoot>
+
+    <!-- Panel lateral dedicado a registrar venta manual -->
+    <SidePanel
+      :is-open="showSalePanel"
+      title="Registrar Venta Manual"
+      @close="closeSalePanel"
+    >
+      <ManualSaleForm
+        v-if="saleProduct"
+        :product="saleProduct"
+        @sale-registered="onSaleRegistered"
+      />
+    </SidePanel>
   </div>
 </template>
 
 <script>
 import ProductConfigIcon from "@/components/Products/ProductConfigIcon.vue";
 import ProductLandingConfig from "@/components/Products/ProductLandingConfig.vue";
+import SidePanel from "@/components/Common/SidePanel.vue";
+import ManualSaleForm from "@/components/Products/ManualSaleForm.vue";
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from "@headlessui/vue";
 import { XMarkIcon } from "@heroicons/vue/24/outline";
 
@@ -329,6 +355,8 @@ export default {
   components: {
     ProductConfigIcon,
     ProductLandingConfig,
+    SidePanel,
+    ManualSaleForm,
     Dialog,
     DialogPanel,
     DialogTitle,
@@ -355,7 +383,10 @@ export default {
       // Estado para almacenar las plantillas de cada producto
       productLandings: {},
       // Estado para controlar qué toggles están expandidos
-      expandedLandings: {}
+      expandedLandings: {},
+      // Estado del panel lateral de venta manual
+      showSalePanel: false,
+      saleProduct: null
     };
   },
   computed: {
@@ -383,6 +414,23 @@ export default {
   methods: {
     handler_open_config_product(product) {
       this.$emit("open_config_product", product);
+    },
+
+    // Panel lateral dedicado a registrar venta manual
+    openSalePanel(product) {
+      this.saleProduct = product;
+      this.showSalePanel = true;
+    },
+
+    closeSalePanel() {
+      this.showSalePanel = false;
+      this.saleProduct = null;
+    },
+
+    onSaleRegistered(sale) {
+      this.closeSalePanel();
+      this.$emit('success', 'Venta registrada correctamente');
+      this.fetchAllProducts();
     },
 
     // Métodos para el modal de configuración de landings

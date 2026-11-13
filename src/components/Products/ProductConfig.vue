@@ -179,9 +179,6 @@
                       <!-- Certificación del Producto -->
                       <ProductCertificationConfig :product="product" @updated="onProductUpdated" />
 
-                      <!-- Venta Manual / Histórica -->
-                      <ManualSaleForm :product="product" @sale-registered="onSaleRegistered" />
-
                       <!-- Editar precio -->
                       <div v-if="editPriceMode" class="mt-5">
                         <label for="price" class="text-sm text-gray-900 border-b text-base">Actualizar precio:</label>
@@ -571,7 +568,6 @@ import ProductLandingConfig from '@/components/Products/ProductLandingConfig.vue
 import ProductPaymentMethodsConfig from '@/components/Products/ProductPaymentMethodsConfig.vue';
 import ProductDeliverySchedulingConfig from '@/components/Products/ProductDeliverySchedulingConfig.vue';
 import ProductCertificationConfig from '@/components/Products/ProductCertificationConfig.vue';
-import ManualSaleForm from '@/components/Products/ManualSaleForm.vue';
 
 import {
   Bars3Icon,
@@ -603,8 +599,7 @@ export default {
     ProductLandingConfig,
     ProductPaymentMethodsConfig,
     ProductDeliverySchedulingConfig,
-    ProductCertificationConfig,
-    ManualSaleForm
+    ProductCertificationConfig
   },
   props: {
     product: {
@@ -924,9 +919,6 @@ export default {
     onProductUpdated(updated) {
       this.product = { ...this.product, ...updated };
       this.$emit('certification-updated', updated);
-    },
-    onSaleRegistered(sale) {
-      this.$emit('sale-registered', sale);
     },
     handleMinStockUpdate(newMinStock) {
       this.product.min_stock = newMinStock;

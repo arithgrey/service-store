@@ -5,57 +5,93 @@
       <p class="mt-1 text-sm text-gray-500">{{ product.name }}</p>
     </div>
 
-    <!-- Búsqueda de cliente -->
-    <div class="relative">
-      <label class="block text-sm font-medium text-gray-700 mb-1">Buscar cliente (email o nombre)</label>
-      <input
-        data-test="ms-search"
-        v-model="searchQuery"
-        @input="onSearchInput"
-        type="text"
-        placeholder="Escribe email o nombre..."
-        class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-      />
-      <ul
-        v-if="showDropdown"
-        class="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto"
+    <!-- Combobox de cliente -->
+    <div class="relative" ref="combobox">
+      <label class="block text-sm font-medium text-gray-700 mb-1">Cliente</label>
+      <button
+        type="button"
+        data-test="ms-client-trigger"
+        @click="toggleCombo"
+        class="flex items-center justify-between w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm text-left focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
       >
-        <li
-          v-if="searchResults.length === 0"
-          class="px-3 py-2 text-sm text-gray-500 italic"
-        >
-          Cliente nuevo — se creará al registrar
-        </li>
-        <li
-          v-for="cliente in searchResults"
-          :key="cliente.id"
-          @click="selectClient(cliente)"
-          class="px-3 py-2 text-sm text-gray-800 hover:bg-indigo-50 cursor-pointer"
-        >
-          {{ cliente.name }} — {{ cliente.email }}
-        </li>
-      </ul>
+        <span :class="selectedCustomer ? 'text-gray-900' : 'text-gray-400'">
+          {{ selectedCustomer ? `${selectedCustomer.name} — ${selectedCustomer.email}` : '— Seleccionar cliente —' }}
+        </span>
+        <div class="flex items-center gap-1 ml-2 shrink-0">
+          <span
+            v-if="selectedCustomer || isNewClient"
+            @click.stop="clearClient"
+            data-test="ms-clear-client"
+            class="text-gray-400 hover:text-red-500 cursor-pointer leading-none"
+          >✕</span>
+          <svg class="h-4 w-4 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- Dropdown -->
+      <div
+        v-if="comboOpen"
+        class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg"
+      >
+        <div class="p-2 border-b border-gray-100">
+          <input
+            ref="searchInput"
+            data-test="ms-search"
+            v-model="searchQuery"
+            @input="onSearchInput"
+            type="text"
+            placeholder="Buscar por email o nombre..."
+            class="block w-full rounded border border-gray-200 px-2 py-1.5 text-sm outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+          />
+        </div>
+        <ul class="max-h-48 overflow-y-auto">
+          <li v-if="searching" class="px-3 py-2 text-sm text-gray-400 italic">Buscando…</li>
+          <template v-else>
+            <li
+              v-for="cliente in searchResults"
+              :key="cliente.id"
+              @click="selectClient(cliente)"
+              class="px-3 py-2 text-sm text-gray-800 hover:bg-indigo-50 cursor-pointer border-b border-gray-50 last:border-0"
+            >
+              <span class="font-medium">{{ cliente.name }}</span>
+              <span class="text-gray-500 ml-1">— {{ cliente.email }}</span>
+            </li>
+            <li v-if="searchResults.length === 0 && searchQuery.length >= 2" class="px-3 py-2 text-sm text-gray-400 italic">Sin resultados</li>
+          </template>
+          <li
+            @click="selectNewClient"
+            data-test="ms-new-client"
+            class="px-3 py-2 text-sm text-indigo-600 font-medium hover:bg-indigo-50 cursor-pointer border-t border-gray-100"
+          >
+            + Nuevo cliente
+          </li>
+        </ul>
+      </div>
     </div>
 
-    <!-- Email y nombre del cliente -->
-    <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Email del cliente <span class="text-gray-400 font-normal">(opcional)</span></label>
-      <input
-        data-test="ms-email"
-        v-model="email"
-        type="email"
-        class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-      />
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Nombre completo <span class="text-gray-400 font-normal">(opcional)</span></label>
-      <input
-        data-test="ms-customer-name"
-        v-model="customerName"
-        type="text"
-        class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-      />
-    </div>
+    <!-- Email y nombre solo para cliente nuevo -->
+    <template v-if="isNewClient">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-gray-400 font-normal">(opcional)</span></label>
+        <input
+          data-test="ms-email"
+          v-model="email"
+          type="email"
+          class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre completo <span class="text-gray-400 font-normal">(opcional)</span></label>
+        <input
+          data-test="ms-customer-name"
+          v-model="customerName"
+          type="text"
+          class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+        />
+      </div>
+    </template>
 
     <!-- Toggle dirección -->
     <div class="flex items-center gap-2">
@@ -196,10 +232,12 @@ export default {
       status: 'delivered',
       saleDate: '',
       submitting: false,
-      // búsqueda
+      // combobox
+      comboOpen: false,
+      isNewClient: false,
+      searching: false,
       searchQuery: '',
       searchResults: [],
-      showDropdown: false,
       searchTimeout: null,
       // cliente
       selectedCustomer: null,
@@ -227,34 +265,70 @@ export default {
       const { data } = await this.$axios.get('enid/estado/');
       this.states = data;
     } catch (e) {
-      // estados no disponibles, el select queda vacío
+      // estados no disponibles
     }
+    this._onClickOutside = (e) => {
+      if (this.comboOpen && this.$refs.combobox && !this.$refs.combobox.contains(e.target)) {
+        this.comboOpen = false;
+      }
+    };
+    document.addEventListener('click', this._onClickOutside);
+  },
+  beforeUnmount() {
+    document.removeEventListener('click', this._onClickOutside);
   },
   methods: {
+    toggleCombo() {
+      this.comboOpen = !this.comboOpen;
+      if (this.comboOpen) {
+        this.$nextTick(() => this.$refs.searchInput?.focus());
+      }
+    },
+    clearClient() {
+      this.selectedCustomer = null;
+      this.isNewClient = false;
+      this.email = '';
+      this.customerName = '';
+      this.searchQuery = '';
+      this.searchResults = [];
+      this.showAddress = false;
+    },
+    selectNewClient() {
+      this.selectedCustomer = null;
+      this.isNewClient = true;
+      this.comboOpen = false;
+      this.searchQuery = '';
+      this.searchResults = [];
+    },
     onSearchInput() {
       clearTimeout(this.searchTimeout);
       if (this.searchQuery.length < 2) {
-        this.showDropdown = false;
+        this.searchResults = [];
         return;
       }
       this.searchTimeout = setTimeout(() => this.fetchClients(), 300);
     },
     async fetchClients() {
+      this.searching = true;
       try {
         const { data } = await this.$axios.get('enid/productos/clientes/', {
           params: { q: this.searchQuery },
         });
         this.searchResults = data.slice(0, 8);
-        this.showDropdown = true;
       } catch (e) {
-        this.showDropdown = false;
+        this.searchResults = [];
+      } finally {
+        this.searching = false;
       }
     },
     selectClient(cliente) {
       this.selectedCustomer = cliente;
+      this.isNewClient = false;
       this.email = cliente.email;
       this.customerName = cliente.name;
-      this.showDropdown = false;
+      this.comboOpen = false;
+      this.searchQuery = '';
+      this.searchResults = [];
       if (cliente.last_address) {
         this.showAddress = true;
         this.addressForm = { ...cliente.last_address };
@@ -270,8 +344,8 @@ export default {
           status: this.status,
           sale_date: this.saleDate ? new Date(this.saleDate).toISOString() : null,
           ...(this.selectedCustomer ? { customer_id: this.selectedCustomer.id } : {}),
-          ...(this.email && !this.selectedCustomer ? { customer_email: this.email } : {}),
-          ...(this.customerName && !this.selectedCustomer ? { customer_name: this.customerName } : {}),
+          ...(this.email && this.isNewClient ? { customer_email: this.email } : {}),
+          ...(this.customerName && this.isNewClient ? { customer_name: this.customerName } : {}),
           ...(this.showAddress ? { address: { ...this.addressForm } } : {}),
         };
         const { data } = await this.$axios.post('enid/productos/manual-sale/', payload);

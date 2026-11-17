@@ -291,6 +291,7 @@
               <div class="ml-4 flow-root lg:ml-6" v-if="!isAuthenticated">
                 <a
                   class="group -m-2 flex items-center cursor-pointer p-2"
+                  data-test="nav-login"
                   @click="openSeccionLogin"
                 >
                   <svg

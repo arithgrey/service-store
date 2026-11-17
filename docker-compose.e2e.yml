@@ -1,0 +1,10 @@
+version: '3'
+services:
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    container_name: enid_store_e2e
+    network_mode: host
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: tail -f /dev/null

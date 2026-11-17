@@ -74,42 +74,42 @@
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Calle</label>
-          <input v-model="addressForm.street" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-street" v-model="addressForm.street" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Número</label>
-          <input v-model.number="addressForm.number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-number" v-model.number="addressForm.number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Número interior</label>
-          <input v-model.number="addressForm.interior_number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-interior" v-model.number="addressForm.interior_number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Colonia</label>
-          <input v-model="addressForm.colony" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-colony" v-model="addressForm.colony" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Municipio / Delegación</label>
-          <input v-model="addressForm.delegation_or_municipality" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-municipality" v-model="addressForm.delegation_or_municipality" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
-          <input v-model="addressForm.city" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-city" v-model="addressForm.city" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-          <select v-model.number="addressForm.state" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm">
+          <select data-test="ms-addr-state" v-model.number="addressForm.state" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm">
             <option value="" disabled>Selecciona un estado</option>
             <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
           </select>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">CP</label>
-          <input v-model="addressForm.postal_code" type="text" maxlength="10" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-postal" v-model="addressForm.postal_code" type="text" maxlength="10" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
-          <input v-model="addressForm.phone_number" type="tel" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          <input data-test="ms-addr-phone" v-model="addressForm.phone_number" type="tel" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
         </div>
         <div class="col-span-2">
           <label class="block text-sm font-medium text-gray-700 mb-1">Detalles adicionales <span class="text-gray-400 font-normal">(opcional)</span></label>
@@ -224,7 +224,7 @@ export default {
   },
   async mounted() {
     try {
-      const { data } = await this.$axios.get('enid/estado');
+      const { data } = await this.$axios.get('enid/estado/');
       this.states = data;
     } catch (e) {
       // estados no disponibles, el select queda vacío

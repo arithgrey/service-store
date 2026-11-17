@@ -93,68 +93,77 @@
       </div>
     </template>
 
-    <!-- Toggle dirección -->
-    <div class="flex items-center gap-2">
-      <input
-        id="ms-address-toggle"
-        data-test="ms-address-toggle"
-        v-model="showAddress"
-        type="checkbox"
-        class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-      />
-      <label for="ms-address-toggle" class="text-sm font-medium text-gray-700">¿Agregar dirección de envío?</label>
-    </div>
-
-    <!-- Sub-form de dirección (colapsable) -->
-    <div v-if="showAddress" data-test="ms-address-section" class="space-y-3 p-3 bg-gray-50 rounded-md border border-gray-200">
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Calle</label>
-          <input data-test="ms-addr-street" v-model="addressForm.street" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Número</label>
-          <input data-test="ms-addr-number" v-model.number="addressForm.number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Número interior</label>
-          <input data-test="ms-addr-interior" v-model.number="addressForm.interior_number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Colonia</label>
-          <input data-test="ms-addr-colony" v-model="addressForm.colony" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Municipio / Delegación</label>
-          <input data-test="ms-addr-municipality" v-model="addressForm.delegation_or_municipality" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
-          <input data-test="ms-addr-city" v-model="addressForm.city" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-          <select data-test="ms-addr-state" v-model.number="addressForm.state" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm">
-            <option value="" disabled>Selecciona un estado</option>
-            <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">CP</label>
-          <input data-test="ms-addr-postal" v-model="addressForm.postal_code" type="text" maxlength="10" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
-          <input data-test="ms-addr-phone" v-model="addressForm.phone_number" type="tel" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
-        </div>
-        <div class="col-span-2">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Detalles adicionales <span class="text-gray-400 font-normal">(opcional)</span></label>
-          <input v-model="addressForm.additional_details" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+    <!-- Dirección: read-only si cliente ya tiene una, editable si no -->
+    <template v-if="selectedCustomer && selectedCustomer.last_address">
+      <div data-test="ms-address-section" class="p-3 bg-gray-50 rounded-md border border-gray-200 text-sm text-gray-700 space-y-0.5">
+        <p class="font-medium text-gray-500 text-xs uppercase tracking-wide mb-1">Dirección registrada</p>
+        <p>{{ selectedCustomer.last_address.street }} {{ selectedCustomer.last_address.number }}<span v-if="selectedCustomer.last_address.interior_number"> Int. {{ selectedCustomer.last_address.interior_number }}</span></p>
+        <p>{{ selectedCustomer.last_address.colony }}, {{ selectedCustomer.last_address.city }}</p>
+        <p>CP {{ selectedCustomer.last_address.postal_code }} · {{ selectedCustomer.last_address.phone_number }}</p>
+      </div>
+    </template>
+    <template v-else-if="selectedCustomer || isNewClient">
+      <!-- Toggle dirección -->
+      <div class="flex items-center gap-2">
+        <input
+          id="ms-address-toggle"
+          data-test="ms-address-toggle"
+          v-model="showAddress"
+          type="checkbox"
+          class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        />
+        <label for="ms-address-toggle" class="text-sm font-medium text-gray-700">¿Agregar dirección de envío?</label>
+      </div>
+      <!-- Form editable -->
+      <div v-if="showAddress" data-test="ms-address-form" class="space-y-3 p-3 bg-gray-50 rounded-md border border-gray-200">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Calle</label>
+            <input data-test="ms-addr-street" v-model="addressForm.street" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Número</label>
+            <input data-test="ms-addr-number" v-model.number="addressForm.number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Número interior</label>
+            <input data-test="ms-addr-interior" v-model.number="addressForm.interior_number" type="number" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Colonia</label>
+            <input data-test="ms-addr-colony" v-model="addressForm.colony" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Municipio / Delegación</label>
+            <input data-test="ms-addr-municipality" v-model="addressForm.delegation_or_municipality" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
+            <input data-test="ms-addr-city" v-model="addressForm.city" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+            <select data-test="ms-addr-state" v-model.number="addressForm.state" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm">
+              <option value="" disabled>Selecciona un estado</option>
+              <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">CP</label>
+            <input data-test="ms-addr-postal" v-model="addressForm.postal_code" type="text" maxlength="10" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+            <input data-test="ms-addr-phone" v-model="addressForm.phone_number" type="tel" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Detalles adicionales <span class="text-gray-400 font-normal">(opcional)</span></label>
+            <input v-model="addressForm.additional_details" type="text" class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm" />
+          </div>
         </div>
       </div>
-    </div>
+    </template>
 
-    <!-- Campos existentes -->
     <div>
       <label for="ms-qty" class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
       <input
@@ -165,22 +174,6 @@
         data-test="ms-qty"
         class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
       />
-    </div>
-
-    <div>
-      <label for="ms-price" class="block text-sm font-medium text-gray-700 mb-1">Precio</label>
-      <div class="relative">
-        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500 text-sm">$</span>
-        <input
-          id="ms-price"
-          v-model.number="price"
-          type="number"
-          min="0"
-          step="0.01"
-          data-test="ms-price"
-          class="block w-full rounded-md border border-gray-300 pl-7 pr-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-        />
-      </div>
     </div>
 
     <div>
@@ -228,7 +221,6 @@ export default {
   data() {
     return {
       quantity: 1,
-      price: this.product.price,
       status: 'delivered',
       saleDate: '',
       submitting: false,
@@ -340,13 +332,15 @@ export default {
       this.submitting = true;
       try {
         const payload = {
-          items: [{ product: this.product.id, quantity: this.quantity, price: this.price }],
+          items: [{ product: this.product.id, quantity: this.quantity, price: this.product.price }],
           status: this.status,
           sale_date: this.saleDate ? new Date(this.saleDate).toISOString() : null,
           ...(this.selectedCustomer ? { customer_id: this.selectedCustomer.id } : {}),
           ...(this.email && this.isNewClient ? { customer_email: this.email } : {}),
           ...(this.customerName && this.isNewClient ? { customer_name: this.customerName } : {}),
-          ...(this.showAddress ? { address: { ...this.addressForm } } : {}),
+          ...(this.selectedCustomer?.last_address
+            ? { address: { ...this.selectedCustomer.last_address } }
+            : this.showAddress ? { address: { ...this.addressForm } } : {}),
         };
         const { data } = await this.$axios.post('enid/productos/manual-sale/', payload);
         this.$emit('sale-registered', data);

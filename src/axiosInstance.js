@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-  const apiBaseUrl = import.meta.env.VITE_APP_API;
+  // Mismo-origen: nginx enruta /enid/, /oauth/, ... en el host que sirve la página.
+  // '/' (no '') para que las rutas sin slash inicial no cuelguen de la ruta actual.
+  const apiBaseUrl = '/';
 
   const axiosInstance = axios.create({
     baseURL: apiBaseUrl, 

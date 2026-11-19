@@ -1,19 +1,35 @@
 version: '3'
 
 services:
+  # APP_ENV=dev  -> Vite con HMR (profile dev)
+  # APP_ENV=prod -> build estático (profile prod)
+  # Arranque: `APP_ENV=prod COMPOSE_PROFILES=prod docker compose up -d --build` (dev: COMPOSE_PROFILES=dev).
   frontend:
+    profiles: ["dev"]
     build:
       context: .
       dockerfile: Dockerfile
     image: ${SERVICENAME}_service
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - .:/app
       - /app/node_modules
     #environment:
      # - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
       #- VITE_GOOGLE_REDIRECT_URI=${VITE_GOOGLE_REDIRECT_URI:-http://localhost:5173/auth/google/callback}
+    networks:
+      - enid_service_network
+
+  frontend-prod:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    image: ${SERVICENAME}_service_prod
+    ports:
+      - "127.0.0.1:5173:5173"
+    restart: unless-stopped
     networks:
       - enid_service_network
 

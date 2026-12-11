@@ -7,7 +7,6 @@ import axiosInstance from "@/axiosInstance";
 import store from '@/store';
 import EcommerceHelper from '@/helpers/EcommerceHelper';
 import AnalyticsMixin from '@/helpers/AnalyticsMixin';
-import Assistant from '@/components/Bot/Assistant.vue';
 import vue3GoogleLogin from 'vue3-google-login';
 import { getGoogleLoginConfig, validateGoogleConfig } from '@/config/google';
 
@@ -36,5 +35,4 @@ app.config.globalProperties.$axios = axiosInstance;
 // Registrar el analytics tracker globalmente
 app.config.globalProperties.$analyticsTracker = null;
 
-app.component('Assistant', Assistant)
 app.mount('#app');

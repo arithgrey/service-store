@@ -1,5 +1,6 @@
 <template>
   <button
+    type="button"
     @click="handleClick"
     :disabled="!day.isCurrentMonth || isDisabled"
     :class="dayClasses"

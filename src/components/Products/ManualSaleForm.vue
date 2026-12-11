@@ -203,6 +203,17 @@
       />
     </div>
 
+    <div v-if="product.allows_scheduled_delivery" data-test="ms-delivery-picker">
+      <label class="block text-sm font-medium text-gray-700 mb-1">
+        {{ product.is_service ? 'Fechas del servicio' : 'Fecha de entrega' }}
+      </label>
+      <DeliveryDatePicker
+        :mode="product.is_service ? 'range' : 'single'"
+        :allow-past="true"
+        @date-selected="onDatesSelected"
+      />
+    </div>
+
     <button
       type="submit"
       data-test="ms-submit"
@@ -215,14 +226,19 @@
 </template>
 
 <script>
+import DeliveryDatePicker from '@/components/Delivery/DeliveryDatePicker.vue';
+
 export default {
   name: 'ManualSaleForm',
+  components: { DeliveryDatePicker },
   props: { product: { type: Object, required: true } },
   data() {
     return {
       quantity: 1,
       status: 'delivered',
       saleDate: '',
+      deliveryDate: null,
+      deliveryDateEnd: null,
       submitting: false,
       // combobox
       comboOpen: false,
@@ -326,6 +342,10 @@ export default {
         this.addressForm = { ...cliente.last_address };
       }
     },
+    onDatesSelected({ start, end }) {
+      this.deliveryDate = start;
+      this.deliveryDateEnd = end;
+    },
     async submit() {
       // Guard de re-entrada: evita órdenes duplicadas por doble click o replay del interceptor tras 401→refresh.
       if (this.submitting) return;
@@ -335,6 +355,8 @@ export default {
           items: [{ product: this.product.id, quantity: this.quantity, price: this.product.price }],
           status: this.status,
           sale_date: this.saleDate ? new Date(this.saleDate).toISOString() : null,
+          ...(this.deliveryDate ? { delivery_date: this.deliveryDate } : {}),
+          ...(this.deliveryDateEnd ? { delivery_date_end: this.deliveryDateEnd } : {}),
           ...(this.selectedCustomer ? { customer_id: this.selectedCustomer.id } : {}),
           ...(this.email && this.isNewClient ? { customer_email: this.email } : {}),
           ...(this.customerName && this.isNewClient ? { customer_name: this.customerName } : {}),

@@ -54,6 +54,11 @@ export default {
     minDays: {
       type: Number,
       default: 1
+    },
+    // Venta manual (admin): permite registrar fechas pasadas (Decisión #1 del plan).
+    allowPast: {
+      type: Boolean,
+      default: false
     }
   },
 
@@ -69,6 +74,7 @@ export default {
 
   computed: {
     minDate() {
+      if (this.allowPast) return null;
       return moment().add(this.minDays, 'days');
     },
     nextMonthDate() {
